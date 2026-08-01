@@ -1,0 +1,40 @@
+{
+  "poNumber": "CI4PO05788",
+  "status": "mismatch",
+  "stats": {
+    "poAmount": 995282.5599999999,
+    "totalInvoiced": 743263.69,
+    "totalReceived": 743263.69
+  },
+  "rows": [
+    {
+      "docType": "GRN",
+      "docNumber": "CI4000020234",
+      "date": "2026-03-24T00:00:00.000Z",
+      "receivedQty": 4705,
+      "invoicedQty": 0,
+      "amount": 743263.69,
+      "isDuplicate": false,
+      "cumulativeReceivedQty": 4705,
+      "cumulativeInvoicedQty": 0
+    },
+    {
+      "docType": "Invoice",
+      "docNumber": "IN25MH2504251",
+      "date": "2026-03-24T00:00:00.000Z",
+      "receivedQty": 0,
+      "invoicedQty": 4705,
+      "amount": 743263.69,
+      "isDuplicate": false,
+      "cumulativeReceivedQty": 4705,
+      "cumulativeInvoicedQty": 4705
+    }
+  ],
+  "currentStatus": {
+    "poQty": 6227,
+    "receivedQty": 4705,
+    "invoicedQty": 4705,
+    "pendingQty": 1522,
+    "status": "mismatch"
+  }
+}

@@ -1,0 +1,202 @@
+openapi: 3.0.3
+info:
+  title: Three-Way Match Engine API
+  version: 1.0.0
+  description: >
+    PO / GRN / Invoice upload, Gemini-based parsing, SKU Master resolution,
+    and three-way match computation.
+servers:
+  - url: http://localhost:4100
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Documents
+  - name: Match
+  - name: Summary
+  - name: SKU Master
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and receive a static bearer token
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Token issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+
+  /documents/upload:
+    post:
+      tags: [Documents]
+      summary: Upload a PO/GRN/Invoice file for parsing and storage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+                documentType: { type: string, enum: [po, grn, invoice] }
+              required: [file, documentType]
+      responses:
+        '201': { description: Document parsed and stored }
+        '400': { description: Bad request (missing file/documentType, unsupported file type) }
+        '422': { description: Gemini output failed validation after one retry }
+        '502': { description: Could not reach the Gemini API }
+
+  /documents:
+    get:
+      tags: [Documents]
+      summary: List documents, optionally filtered
+      parameters:
+        - in: query
+          name: type
+          schema: { type: string, enum: [po, grn, invoice] }
+        - in: query
+          name: poNumber
+          schema: { type: string }
+      responses:
+        '200': { description: List of documents }
+
+  /documents/{id}:
+    get:
+      tags: [Documents]
+      summary: Get a single document by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Document found }
+        '404': { description: Not found }
+
+  /documents/{id}/file:
+    get:
+      tags: [Documents]
+      summary: Stream the original uploaded file for preview
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Raw file bytes }
+        '404': { description: Not found }
+
+  /match/{poNumber}:
+    get:
+      tags: [Match]
+      summary: Recompute and return the three-way match for a poNumber
+      parameters:
+        - in: path
+          name: poNumber
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Match result (always recomputed, never cached) }
+
+  /summary/{poNumber}:
+    get:
+      tags: [Summary]
+      summary: Stat cards + Associated Invoice & GRN cumulative table for a poNumber
+      parameters:
+        - in: path
+          name: poNumber
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Summary payload }
+
+  /masters/sku:
+    get:
+      tags: [SKU Master]
+      summary: List all SKU Master records
+      responses:
+        '200': { description: List of SKU Master records }
+    post:
+      tags: [SKU Master]
+      summary: Create a SKU Master record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkuMasterInput' }
+      responses:
+        '201': { description: Created }
+        '409': { description: skuErpCode already exists }
+
+  /masters/sku/{id}:
+    get:
+      tags: [SKU Master]
+      summary: Get one SKU Master record
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Record found }
+        '404': { description: Not found }
+    patch:
+      tags: [SKU Master]
+      summary: Update a SKU Master record
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SkuMasterInput' }
+      responses:
+        '200': { description: Updated }
+        '404': { description: Not found }
+        '409': { description: skuErpCode already exists }
+    delete:
+      tags: [SKU Master]
+      summary: Delete a SKU Master record
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Deleted }
+        '404': { description: Not found }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    SkuMasterInput:
+      type: object
+      required: [skuErpCode, name]
+      properties:
+        skuErpCode: { type: string }
+        name: { type: string }
+        eanCode: { type: string }
+        hsnCode: { type: string }
+        uom: { type: string }
+        agreedRate: { type: number }
+        mrp: { type: number }
+        priceTolerance: { type: number, default: 0.05 }

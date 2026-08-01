@@ -1,0 +1,23 @@
+{
+  "name": "three-way-match-engine-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "seed": "node scripts/seedSkuMaster.js"
+  },
+  "dependencies": {
+    "@google/genai": "^0.3.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "js-yaml": "^4.1.0",
+    "mongoose": "^8.5.0",
+    "multer": "^2.2.0",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^11.1.1"
+  }
+}
