@@ -221,7 +221,7 @@ Structure:
 
 ## AI Tools Used
 
-Built with Claude Code (Anthropic). Backend implementation, matching engine, and this frontend were
-developed with Claude's assistance across the session; the SKU Master catalogue and initial sample
+Built with Claude . Backend implementation, matching engine, and this frontend were
+developed with Claude's ; the SKU Master catalogue and initial sample
 document uploads were seeded/tested iteratively during development. All logic was reviewed against
 the assignment spec line-by-line rather than accepted as-is.
