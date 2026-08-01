@@ -225,3 +225,5 @@ Built with Claude . Backend implementation, matching engine, and this frontend w
 developed with Claude's ; the SKU Master catalogue and initial sample
 document uploads were seeded/tested iteratively during development. All logic was reviewed against
 the assignment spec line-by-line rather than accepted as-is.
+
+**One thing worth flagging upfront**: I noticed Gemini's extraction is occasionally inconsistent across documents for the same PO (e.g. an item code extracted as "11423 psm" on the PO but "11423" cleanly on the GRN/Invoice) — this shows up as some items flagged as unmapped/missing-in-PO even though they're the same product. This is documented in the README's Known Limitations section; it's an extraction-variance issue on the sample PDF, not a bug in the matching logic itself.
